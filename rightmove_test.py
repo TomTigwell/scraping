@@ -2,7 +2,8 @@
 
 Criteria:
   - Rent
-  - Within 0.5 miles of Richmond Park, London
+  - TW10 (Richmond / Ham / Petersham — the TW outcode bordering Richmond Park)
+    with a 0.5-mile radius to sweep the park's vicinity.
   - 2 bedrooms (min and max)
   - Max £3000 pcm
   - Flats only
@@ -116,8 +117,12 @@ def extract_listings(page, limit: int = 5) -> list[dict]:
 
 
 def main() -> int:
-    print("Resolving 'Richmond Park, London'...")
-    loc_id = resolve_location("Richmond Park, London")
+    # Resolve the TW10 outcode. Rightmove's typeahead returns an OUTCODE^NNNN
+    # identifier for "TW10" which, combined with radius=0.5, searches within
+    # 0.5 miles of the outcode — covering the west/north sides of Richmond Park.
+    search_term = os.environ.get("RM_LOCATION", "TW10")
+    print(f"Resolving {search_term!r}...")
+    loc_id = resolve_location(search_term)
     print(f"  locationIdentifier = {loc_id}")
 
     url = build_search_url(loc_id)
